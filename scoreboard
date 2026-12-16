@@ -1,0 +1,47 @@
+import pygame.font
+
+
+class Scoreboard:
+    """Xal, səviyyə, taymer və qalan ürək (can) sayını göstərən sinif."""
+
+    def __init__(self, ai_settings, screen, stats):
+        self.screen = screen
+        self.screen_rect = screen.get_rect()
+        self.ai_settings = ai_settings
+        self.stats = stats
+
+        self.text_color = (140, 20, 75)
+        self.font = pygame.font.SysFont("arial", 20, bold=True)
+        self.big_font = pygame.font.SysFont("arial", 26, bold=True)
+
+    def draw_heart(self, x, y):
+        """Can göstəricisi üçün şirin çəhrayı ürək çəkir."""
+        pygame.draw.circle(self.screen, (255, 45, 115), (x - 6, y), 7)
+        pygame.draw.circle(self.screen, (255, 45, 115), (x + 6, y), 7)
+        pygame.draw.polygon(
+            self.screen, (255, 45, 115),
+            [(x - 13, y + 2), (x + 13, y + 2), (x, y + 16)]
+        )
+
+    def show_score(self):
+        # Yuxarı panel fonu
+        panel_rect = pygame.Rect(0, 0, self.screen_rect.width, 65)
+        pygame.draw.rect(self.screen, (255, 205, 225), panel_rect)
+        pygame.draw.line(self.screen, (255, 130, 180), (0, 65), (self.screen_rect.width, 65), 3)
+
+        # Sol tərəf: Canlar (ürəklər)
+        for i in range(self.stats.ships_left):
+            self.draw_heart(35 + i * 35, 30)
+
+        # Mərkəz: Mərhələ, CEFR Səviyyəsi və Taymer
+        timer_color = (220, 20, 60) if self.stats.time_left <= 5 else self.text_color
+        info_text = f"{self.stats.stage_name} ({self.stats.cefr_level})  |  Vaxt: {int(self.stats.time_left)} sn"
+        info_surf = self.font.render(info_text, True, timer_color)
+        info_rect = info_surf.get_rect(center=(self.screen_rect.centerx, 32))
+        self.screen.blit(info_surf, info_rect)
+
+        # Sağ tərəf: Xal və Səviyyə
+        score_text = f"Lvl {self.stats.level} | Xal: {self.stats.score}"
+        score_surf = self.font.render(score_text, True, self.text_color)
+        score_rect = score_surf.get_rect(right=self.screen_rect.right - 20, centery=32)
+        self.screen.blit(score_surf, score_rect)
